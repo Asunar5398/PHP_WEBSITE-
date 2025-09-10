@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Personal information form</title>
+  <style>
+    /* Basic styling for body */
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6dd5ed, #a5d55bff);
+      margin: 0;
+      padding: 0;
+    }
+    /* Main container box */
+    .container {
+      width: 70%;
+      margin: 40px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+    }
+    /* Form heading */
+    h1 {
+      text-align: center;
+      color: #2193b0;
+    }
+    /* Labels for form fields */
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+    /* Input fields and dropdowns */
+    input, select {
+      width: 95%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    /* Buttons */
+    button {
+      padding: 12px 20px;
+      background: #2193b0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover {
+      background: #176682;
+    }
+    /* Error and success messages */
+    .error {
+      color: red;
+      font-size: 14px;
+    }
+    .success {
+      color: green;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    /* Block styling for each field */
+    .field-block {
+      margin-bottom: 15px;
+      padding: 10px;
+      border-left: 4px solid #2193b0;
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>PERSONAL INFORMATION FORM</h1>
+
+  <!-- Step 1: User chooses which fields should appear in the form -->
+  <?php if(!isset($_POST['chooseFields']) && !isset($_POST['submitForm'])): ?>
+    <form method="post">
+      <label>Select the fields you want in your form:</label>
+      <input type="checkbox" name="fields[]" value="fname"> First Name <br>
+      <input type="checkbox" name="fields[]" value="lname"> Last Name <br>
+      <input type="checkbox" name="fields[]" value="email"> Email <br>
+      <input type="checkbox" name="fields[]" value="password"> Password <br>
+      <input type="checkbox" name="fields[]" value="mobile"> Mobile Number <br>
+      <input type="checkbox" name="fields[]" value="country"> Country (Optional) <br>
+      <input type="checkbox" name="fields[]" value="interests"> Interests (Optional) <br>
+
+      <button type="submit" name="chooseFields">Generate Form</button>
+    </form>
+  <?php endif; ?>
+
+
+  <!-- Step 2: Generate the actual form based on chosen fields -->
+  <?php
+  if(isset($_POST['chooseFields']) && !empty($_POST['fields'])) {
+      $fields = $_POST['fields']; // store selected fields
+      echo "<form method='post'>";
+      
+      // Loop through selected fields and display corresponding input
+      foreach($fields as $f) {
+          echo "<div class='field-block'>";
+          switch($f) {
+              case "fname":
+                  echo "<label>First Name:</label>";
+                  echo "<input type='text' name='fname'>";
+                  break;
+              case "lname":
+                  echo "<label>Last Name:</label>";
+                  echo "<input type='text' name='lname'>";
+                  break;
+              case "email":
+                  echo "<label>Email:</label>";
+                  echo "<input type='email' name='email'>";
+                  break;
+              case "password":
+                  echo "<label>Password:</label>";
+                  echo "<input type='password' name='password'>";
+                  break;
+              case "mobile":
+                  echo "<label>Mobile Number:</label>";
+                  echo "<input type='text' name='mobile'>";
+                  break;
+              case "country":
+                  echo "<label>Country:</label>";
+                  echo "<select name='country'>
+                          <option value=''>--Select--</option>
+                          <option value='India'>India</option>
+                          <option value='USA'>USA</option>
+                          <option value='UK'>UK</option>
+                        </select>";
+                  break;
+              case "interests":
+                  echo "<label>Interests:</label><br>";
+                  echo "<input type='checkbox' name='interests[]' value='Sports'> Sports ";
+                  echo "<input type='checkbox' name='interests[]' value='Music'> Music ";
+                  echo "<input type='checkbox' name='interests[]' value='Travel'> Travel ";
+                  break;
+          }
+          echo "</div>";
+      }
+      
+      // Hidden fields to keep track of selected options
+      foreach($fields as $f) {
+          echo "<input type='hidden' name='fields[]' value='$f'>";
+      }
+
+      // Submit button
+      echo "<button type='submit' name='submitForm'>Submit</button>";
+      echo "</form>";
+  }
+  ?>
+
+  <!-- Step 3: Validate submitted form and show results -->
+  <?php
+  if(isset($_POST['submitForm'])) {
+      $fields = $_POST['fields'];
+      $errors = []; // to store validation errors
+      $data = [];   // to store cleaned data
+
+      // Loop through selected fields and validate each
+      foreach($fields as $f) {
+          switch($f) {
+              case "fname":
+                  $fname = trim($_POST['fname']);
+                  if(!preg_match("/^[A-Za-z]+$/", $fname)) {
+                      $errors[] = "First name must contain only letters.";
+                  } else {
+                      $data[] = "First Name: $fname";
+                  }
+                  break;
+              case "lname":
+                  $lname = trim($_POST['lname']);
+                  if(!preg_match("/^[A-Za-z]+$/", $lname)) {
+                      $errors[] = "Last name must contain only letters.";
+                  } else {
+                      $data[] = "Last Name: $lname";
+                  }
+                  break;
+              case "email":
+                  $email = trim($_POST['email']);
+                  if(!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                      $errors[] = "Invalid email format.";
+                  } else {
+                      $data[] = "Email: $email";
+                  }
+                  break;
+              case "password":
+                  $pass = $_POST['password'];
+                  if(strlen($pass) < 6) {
+                      $errors[] = "Password must be at least 6 characters.";
+                  } else {
+                      $data[] = "Password: $pass"; // (In real apps, use password_hash!)
+                  }
+                  break;
+              case "mobile":
+                  $mobile = $_POST['mobile'];
+                  if(!preg_match("/^[0-9]{10}$/", $mobile)) {
+                      $errors[] = "Mobile must be 10 digits.";
+                  } else {
+                      $data[] = "Mobile: $mobile";
+                  }
+                  break;
+              case "country":
+                  $country = $_POST['country'];
+                  if(empty($country)) {
+                      $errors[] = "Please select a country.";
+                  } else {
+                      $data[] = "Country: $country";
+                  }
+                  break;
+              case "interests":
+                  if(empty($_POST['interests'])) {
+                      $errors[] = "Please select at least one interest.";
+                  } else {
+                      $data[] = "Interests: " . implode(",", $_POST['interests']);
+                  }
+                  break;
+          }
+      }
+
+      // If errors exist, display them
+      if(!empty($errors)) {
+          foreach($errors as $err) {
+              echo "<p class='error'>$err</p>";
+          }
+      } else {
+          // If no errors, show success message
+          echo "<p class='success'>Form submitted successfully!</p>";
+          $finalData = implode(" | ", $data);
+          echo "<p><b>Saved Data:</b> $finalData</p>";
+          
+          // Save submitted data into a file
+          file_put_contents("submissions.txt", $finalData.PHP_EOL, FILE_APPEND);
+      }
+  }
+  ?>
+</div>
+</body>
+</html>
